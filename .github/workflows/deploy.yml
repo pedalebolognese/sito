@@ -8,7 +8,8 @@
 #   SITE_URL           indirizzo pubblico del sito
 #   PUBLIC_DEMO        1 per la fascia "Anteprima" e il noindex, vuoto per il sito ufficiale
 #   PUBLIC_MEDIA_BASE  indirizzo dell'archivio foto su R2
-# Segreti (stessa pagina, scheda Secrets): CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID
+# Segreti: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, nell'ambiente "production"
+# (Settings > Environments > production), limitato al ramo main.
 name: Pubblica sito
 
 on:
@@ -28,6 +29,8 @@ permissions:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    # i segreti di Cloudflare stanno nell'ambiente "production", usabile solo dal ramo main
+    environment: production
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

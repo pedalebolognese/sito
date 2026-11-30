@@ -8,3 +8,6 @@ dist/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# copia del pannello generata da scripts/copy-cms.mjs
+public/admin/cms/

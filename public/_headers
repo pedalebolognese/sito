@@ -1,6 +1,21 @@
+# Intestazioni HTTP aggiunte da Cloudflare alle risposte del sito.
+
+# Tutto il sito: protezioni di base del browser
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
+  X-Frame-Options: SAMEORIGIN
+  Strict-Transport-Security: max-age=31536000
+
 /calendario.ics
   Content-Type: text/calendar; charset=utf-8
   Cache-Control: public, max-age=3600
 
+# Pannello: non indicizzato, mai in cache, e solo le fonti necessarie.
+# La politica è in modalità "Report-Only": segnala nella console del browser cosa bloccherebbe,
+# senza bloccare. Dopo averla verificata col login vero si rinomina in Content-Security-Policy.
 /admin/*
   X-Robots-Tag: noindex
+  Cache-Control: no-store
+  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' https://unpkg.com https://sveltia-cms-additions.fcicognani.workers.dev; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com; font-src 'self' data: https://cdn.jsdelivr.net https://unpkg.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://api.github.com https://*.githubusercontent.com https://unpkg.com https://cdn.jsdelivr.net https://sveltia-cms-additions.fcicognani.workers.dev https://pub-d99e89a44ba74fa9945d32b8898ab186.r2.dev; worker-src 'self' blob:; frame-src 'self' blob: https://www.youtube-nocookie.com; form-action 'self' https://github.com https://sveltia-cms-additions.fcicognani.workers.dev; base-uri 'self'; object-src 'none'; frame-ancestors 'self'

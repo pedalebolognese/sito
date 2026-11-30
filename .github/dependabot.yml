@@ -1,0 +1,19 @@
+# Dependabot: controlla ogni settimana se le librerie del sito (npm) e le azioni di GitHub
+# hanno aggiornamenti o falle di sicurezza, e apre una "pull request" da approvare.
+# Il pannello (@sveltia/cms) è fissato a una versione esatta: anche lui arriva qui come proposta.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      librerie:
+        patterns: ['*']
+        exclude-patterns: ['@sveltia/cms']
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

@@ -122,7 +122,7 @@ collections:
         time_format: false
         default: '{{now}}'
       - { name: sommario, label: Sommario, widget: text, required: false, hint: 'Una o due frasi, compaiono nell’anteprima.' }
-      - { name: cover, label: Foto di copertina, widget: image, required: false }
+      - { name: cover, label: Foto di copertina, widget: image, required: false, accept: 'image/jpeg,image/png,image/webp' }
       - name: galleria
         label: Galleria collegata
         widget: relation
@@ -157,8 +157,8 @@ collections:
         date_format: DD/MM/YYYY
         time_format: false
         default: '{{now}}'
-      - { name: pdf, label: File PDF, widget: file, required: false }
-      - { name: immagine, label: 'Immagine (es. locandina)', widget: image, required: false }
+      - { name: pdf, label: File PDF, widget: file, required: false, accept: 'application/pdf,.pdf' }
+      - { name: immagine, label: 'Immagine (es. locandina)', widget: image, required: false, accept: 'image/jpeg,image/png,image/webp' }
       - { name: bozza, label: 'Bozza (non pubblicare ancora)', widget: boolean, default: false, required: false }
       - { name: body, label: 'Testo (facoltativo)', widget: markdown, required: false }
 
@@ -185,8 +185,8 @@ collections:
         date_format: DD/MM/YYYY
         time_format: false
         default: '{{now}}'
-      - { name: photos, label: Foto, widget: image, multiple: true }
-      - { name: cover, label: 'Foto di copertina (se vuota, la prima)', widget: image, required: false }
+      - { name: photos, label: Foto, widget: image, multiple: true, accept: 'image/jpeg,image/png,image/webp' }
+      - { name: cover, label: 'Foto di copertina (se vuota, la prima)', widget: image, required: false, accept: 'image/jpeg,image/png,image/webp' }
       - { name: bozza, label: 'Bozza (non pubblicare ancora)', widget: boolean, default: false, required: false }
       - { name: body, label: 'Descrizione (facoltativa)', widget: markdown, required: false }
 

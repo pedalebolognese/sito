@@ -1,13 +1,32 @@
 ---
-// Mappa del percorso (OpenStreetMap, gratuita, senza account) + profilo altimetrico.
-// La mappa è interattiva (Leaflet); il profilo è un disegno SVG generato durante la build.
+// Percorso dell'uscita: anteprima disegnata dalla traccia GPX (nessun servizio esterno),
+// mappa interattiva OpenStreetMap solo quando il visitatore la apre (privacy: finché non
+// clicca, il suo browser non contatta i server delle mappe), profilo altimetrico in SVG.
+// Leaflet è incluso nel sito (npm), non caricato da un CDN.
 import type { Traccia } from '../lib/gpx';
 
 interface Props { t: Traccia; nome?: string; gpx?: string }
 const { t, nome, gpx } = Astro.props;
-const id = `mappa-${Math.random().toString(36).slice(2, 8)}`;
 
-// profilo altimetrico
+// --- anteprima della traccia (proiezione semplice, corretta per la latitudine)
+const lat0 = t.linea.reduce((s, p) => s + p[0], 0) / (t.linea.length || 1);
+const kx = Math.cos((lat0 * Math.PI) / 180);
+const xs = t.linea.map((p) => p[1] * kx), ys = t.linea.map((p) => -p[0]);
+const [minX, maxX, minY, maxY] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+const AW = 800, AH = 380, M = 24;
+const scala = Math.min((AW - 2 * M) / (maxX - minX || 1), (AH - 2 * M) / (maxY - minY || 1));
+const ox = (AW - (maxX - minX) * scala) / 2, oy = (AH - (maxY - minY) * scala) / 2;
+const px = (i: number) => [ox + (xs[i] - minX) * scala, oy + (ys[i] - minY) * scala];
+const passo = Math.max(1, Math.floor(t.linea.length / 600));
+const anteprima = t.linea
+  .map((_, i) => i)
+  .filter((i) => i % passo === 0 || i === t.linea.length - 1)
+  .map((i, n) => `${n ? 'L' : 'M'}${px(i)[0].toFixed(1)},${px(i)[1].toFixed(1)}`)
+  .join(' ');
+const [sx, sy] = t.linea.length ? px(0) : [0, 0];
+const [ex, ey] = t.linea.length ? px(t.linea.length - 1) : [0, 0];
+
+// --- profilo altimetrico
 const W = 800, H = 170, PADL = 44, PADB = 22, PADT = 8;
 const kmMax = t.profilo.at(-1)?.[0] ?? t.km;
 const qMin = Math.floor((t.quotaMin - 20) / 100) * 100;
@@ -31,7 +50,14 @@ for (let k = 0; k <= kmMax; k += passoK) righeK.push(k);
     {gpx && <a class="btn btn--bordo" href={gpx} download>⬇ Scarica GPX</a>}
   </div>
 
-  <div id={id} class="traccia__mappa" data-linea={JSON.stringify(t.linea)} role="img" aria-label={`Mappa del percorso ${nome ?? ''}`}></div>
+  <div class="traccia__mappa" data-linea={JSON.stringify(t.linea)}>
+    <svg class="traccia__anteprima" viewBox={`0 0 ${AW} ${AH}`} role="img" aria-label={`Disegno del percorso ${nome ?? ''}`}>
+      <path d={anteprima} class="giro" />
+      <circle cx={sx} cy={sy} r="8" class="punto" />
+      <circle cx={ex} cy={ey} r="5" class="punto punto--arrivo" />
+    </svg>
+    <button type="button" class="btn traccia__apri">🗺️ Apri la mappa interattiva</button>
+  </div>
 
   {t.profilo.length > 0 && (
     <svg class="traccia__profilo" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Profilo altimetrico: da ${t.quotaMin} a ${t.quotaMax} metri`}>
@@ -47,32 +73,43 @@ for (let k = 0; k <= kmMax; k += passoK) righeK.push(k);
     </svg>
   )}
   <figcaption class="piccolo muto">
-    Mappa © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>.
-    Km e dislivello sono calcolati dalla traccia GPX.
+    Km e dislivello sono calcolati dalla traccia GPX. La mappa interattiva usa{' '}
+    <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>{' '}
+    e si carica solo se la apri.
   </figcaption>
 </figure>
 
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-<script is:inline src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-<script is:inline define:vars={{ id }}>
-  (function () {
-    const el = document.getElementById(id);
-    if (!el || !window.L) return;
-    const punti = JSON.parse(el.dataset.linea);
-    const mappa = L.map(el, { scrollWheelZoom: false });
+<script>
+  import 'leaflet/dist/leaflet.css';
+
+  async function apri(box: HTMLElement) {
+    const L = (await import('leaflet')).default;
+    const punti = JSON.parse(box.dataset.linea ?? '[]') as [number, number][];
+    box.innerHTML = '';
+    box.classList.add('traccia__mappa--attiva');
+    const mappa = L.map(box, { scrollWheelZoom: false });
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 18,
-      attribution: '© OpenStreetMap',
+      attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
     }).addTo(mappa);
     const linea = L.polyline(punti, { color: '#d2232a', weight: 4, opacity: 0.9 }).addTo(mappa);
-    const pallino = (c, t) => L.circleMarker(c, { radius: 7, color: '#fff', weight: 2, fillColor: '#23357e', fillOpacity: 1 }).bindTooltip(t);
+    const pallino = (c: [number, number], t: string) =>
+      L.circleMarker(c, { radius: 7, color: '#fff', weight: 2, fillColor: '#23357e', fillOpacity: 1 }).bindTooltip(t);
     pallino(punti[0], 'Partenza').addTo(mappa);
     pallino(punti[punti.length - 1], 'Arrivo').addTo(mappa);
     mappa.fitBounds(linea.getBounds(), { padding: [20, 20] });
     // zoom con la rotella solo dopo un clic, per non "rubare" lo scorrimento della pagina
     mappa.on('click', () => mappa.scrollWheelZoom.enable());
     mappa.on('mouseout', () => mappa.scrollWheelZoom.disable());
-  })();
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('.traccia__apri').forEach((b) =>
+    b.addEventListener('click', () => {
+      b.disabled = true;
+      b.textContent = 'Caricamento…';
+      apri(b.closest('.traccia__mappa') as HTMLElement);
+    }),
+  );
 </script>
 
 <style>
@@ -82,7 +119,15 @@ for (let k = 0; k <= kmMax; k += passoK) righeK.push(k);
   .traccia__dati b { font: 700 1.9rem/1 var(--font-titoli); color: var(--blu); }
   .traccia__dati span { font-size: 0.8rem; color: var(--grigio); }
   .traccia__dati .btn { margin-left: auto; }
-  .traccia__mappa { height: 380px; border-radius: var(--raggio); box-shadow: var(--ombra); z-index: 0; }
+  .traccia__mappa {
+    position: relative; height: 380px; border-radius: var(--raggio); box-shadow: var(--ombra); z-index: 0;
+    background: var(--bianco); overflow: hidden;
+  }
+  .traccia__anteprima { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .traccia__anteprima .giro { fill: none; stroke: var(--rosso); stroke-width: 4; stroke-linejoin: round; stroke-linecap: round; }
+  .traccia__anteprima .punto { fill: var(--blu); stroke: #fff; stroke-width: 3; }
+  .traccia__anteprima .punto--arrivo { fill: var(--rosso); }
+  .traccia__apri { position: absolute; right: 12px; bottom: 12px; box-shadow: var(--ombra); }
   .traccia__profilo { width: 100%; height: auto; margin-top: 0.75rem; background: var(--bianco); border-radius: var(--raggio); box-shadow: var(--ombra); }
   .traccia__profilo text { font: 11px var(--font-testo); fill: var(--grigio); }
   .traccia__profilo .griglia { stroke: var(--bordo); stroke-width: 1; }

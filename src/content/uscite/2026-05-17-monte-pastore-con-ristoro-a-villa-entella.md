@@ -3,7 +3,7 @@ title: "Monte Pastore con ristoro a Villa Entella"
 date: 2026-05-17
 ora: "08:00"
 tipo: Gita domenicale
-ritrovo: "Funivia, Bologna"
+ritrovo: "Funivia, via Andrea Costa angolo via Giuseppe Donati, Bologna"
 percorsi:
   - nome: "Percorso"
     km: 90

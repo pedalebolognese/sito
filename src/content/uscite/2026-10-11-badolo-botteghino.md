@@ -3,7 +3,7 @@ title: "Badolo – Botteghino"
 date: 2026-10-11
 ora: "08:30"
 tipo: Gita domenicale
-ritrovo: "Funivia, Bologna"
+ritrovo: "Funivia, via Andrea Costa angolo via Giuseppe Donati, Bologna"
 percorsi:
   - nome: "Percorso"
     km: 80

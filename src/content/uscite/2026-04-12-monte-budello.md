@@ -3,7 +3,7 @@ title: "Monte Budello"
 date: 2026-04-12
 ora: "08:30"
 tipo: Gita domenicale
-ritrovo: "Funivia, Bologna"
+ritrovo: "Funivia, via Andrea Costa angolo via Giuseppe Donati, Bologna"
 percorsi:
   - nome: "Percorso"
     km: 72

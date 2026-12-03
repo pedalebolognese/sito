@@ -72,7 +72,7 @@ collections:
         widget: select
         options: [Gita domenicale, Gita sociale, Extrasociale, Settimana cicloturistica, Con gli amici, Gara / granfondo, Evento, Altro]
         default: Gita domenicale
-      - { name: ritrovo, label: 'Luogo di ritrovo', widget: string, required: false, hint: 'Se vuoto: Circolo Il Fossolo, Viale Felsina 52' }
+      - { name: ritrovo, label: 'Luogo di ritrovo', widget: string, required: false, hint: 'Se vuoto: Circolo Il Fossolo, Viale Felsina 52. Per la Funivia scrivi: Funivia, via Andrea Costa angolo via Giuseppe Donati, Bologna' }
       - name: percorsi
         label: Percorsi
         label_singular: Percorso
@@ -205,3 +205,40 @@ collections:
       - { name: title, label: Titolo, widget: string }
       - { name: descrizione, label: 'Descrizione (per Google)', widget: text, required: false }
       - { name: body, label: Testo, widget: markdown }
+
+  # Impostazioni della home: foto di sfondo e testi in alto
+  - name: impostazioni
+    label: Impostazioni
+    label_singular: Impostazione
+    editor: { preview: false }
+    files:
+      - name: home
+        label: Home page
+        file: src/data/home.json
+        format: json
+        fields:
+          - { name: titolo, label: Titolo, widget: string }
+          - { name: testo, label: Testo sotto il titolo, widget: text }
+          - name: foto
+            label: Foto di sfondo
+            widget: image
+            required: false
+            accept: 'image/jpeg,image/png,image/webp'
+            hint: 'Una foto orizzontale e nitida. Se resta vuota si usa la copertina della galleria scelta qui sotto, oppure quella dell’ultima galleria pubblicata.'
+          - name: galleria
+            label: 'Oppure: usa la copertina di questa galleria'
+            widget: relation
+            collection: gallerie
+            value_field: '{{slug}}'
+            search_fields: [title]
+            display_fields: [title]
+            required: false
+          - name: posizione
+            label: Parte della foto da mostrare
+            widget: select
+            default: center
+            options:
+              - { label: Centro, value: center }
+              - { label: In alto, value: top }
+              - { label: In basso, value: bottom }
+            hint: 'Se le teste vengono tagliate, prova "In alto".'

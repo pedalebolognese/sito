@@ -12,6 +12,8 @@ export const site = {
   ritrovo: 'Ritrovo soci: tutti i martedì dalle 20.30 alle 23.30',
   // luogo di partenza predefinito delle uscite (si può cambiare uscita per uscita)
   ritrovoUscite: 'Circolo Il Fossolo, Viale Felsina 52, Bologna',
+  /** L'altro ritrovo abituale delle uscite ("Funivia") */
+  ritrovoFunivia: 'Funivia, via Andrea Costa angolo via Giuseppe Donati, Bologna',
   email: 'info@pedalebolognese.it',
   social: [] as { nome: string; url: string }[],   // es. { nome: 'Facebook', url: 'https://...' }
 };

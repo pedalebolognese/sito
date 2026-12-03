@@ -3,7 +3,7 @@ title: "Montefredente"
 date: 2026-09-06
 ora: "08:00"
 tipo: Gita domenicale
-ritrovo: "Funivia, Bologna"
+ritrovo: "Funivia, via Andrea Costa angolo via Giuseppe Donati, Bologna"
 percorsi:
   - nome: "Percorso"
     km: 110

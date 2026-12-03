@@ -7,6 +7,8 @@ import { site, iscriviti } from '../config/site';
 import { prossimeUscite, tutteLeUscite } from '../lib/uscite';
 import { full, original, thumb } from '../lib/media';
 import { byDateDesc, data, dataSmart, pubblicato } from '../lib/format';
+// Testi e foto della home: si cambiano dal pannello, sezione Impostazioni › Home page
+import home from '../data/home.json';
 
 const gallerie = (await getCollection('gallerie', pubblicato)).sort(byDateDesc);
 const notizie = (await getCollection('notizie', pubblicato)).sort(byDateDesc).slice(0, 3);
@@ -14,15 +16,20 @@ const comunicati = (await getCollection('comunicati', pubblicato)).sort(byDateDe
 const eventi = (await prossimeUscite(4));
 // Stagione finita e nuovo programma non ancora inserito: mostra le ultime uscite fatte
 const ultime = eventi.length ? [] : (await tutteLeUscite()).slice(-3).reverse();
-const heroFoto = gallerie.find((g) => g.data.cover)?.data.cover;
+// Foto di sfondo: quella caricata nelle Impostazioni, oppure la copertina della galleria scelta,
+// oppure (in mancanza) la copertina dell'ultima galleria pubblicata.
+const galleriaScelta = home.galleria ? gallerie.find((g) => g.id === home.galleria) : undefined;
+const heroFoto =
+  home.foto || galleriaScelta?.data.cover || galleriaScelta?.data.photos?.[0] || gallerie.find((g) => g.data.cover)?.data.cover;
+const heroPos = ['top', 'bottom'].includes(home.posizione) ? home.posizione : 'center';
 ---
 <Base>
   <section class="hero">
-    {heroFoto && <img class="hero__foto" src={full(heroFoto)} alt="" fetchpriority="high" />}
+    {heroFoto && <img class="hero__foto" src={full(heroFoto)} alt="" fetchpriority="high" style={`object-position: center ${heroPos}`} />}
     <div class="contenitore">
       <span class="hero__sopra">A.S.D. dal {site.fondazione}</span>
-      <h1>Pedaliamo insieme da oltre cent’anni</h1>
-      <p>Uscite domenicali sui colli bolognesi, gite sociali, campionato e tanta compagnia. Ci trovi ogni martedì sera al Circolo Il Fossolo.</p>
+      <h1>{home.titolo}</h1>
+      <p>{home.testo}</p>
       <div class="hero__azioni">
         <a class="btn btn--rosso" href={iscriviti.href}>Iscriviti al Pedale</a>
         <a class="btn btn--chiaro" href="/calendario/">Prossime uscite</a>

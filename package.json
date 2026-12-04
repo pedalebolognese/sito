@@ -10,7 +10,7 @@
     "leaflet": "1.9.4"
   },
   "devDependencies": {
-    "@sveltia/cms": "0.273.1",
+    "@sveltia/cms": "5.0.2",
     "sharp": "^0.35.5",
     "wrangler": "^4.168.0"
   },

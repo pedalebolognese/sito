@@ -6,13 +6,13 @@
   "dependencies": {
     "@astrojs/markdown-remark": "^7.3.10",
     "@fontsource/barlow-condensed": "^5.3.0",
-    "astro": "^7.4.13",
+    "astro": "^7.4.14",
     "leaflet": "1.9.4"
   },
   "devDependencies": {
     "@sveltia/cms": "0.273.1",
-    "sharp": "^0.35.5",
-    "wrangler": "^4.168.0"
+    "sharp": "^0.35.6",
+    "wrangler": "^4.171.0"
   },
   "engines": {
     "node": ">=22.23"
